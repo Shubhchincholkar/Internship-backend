@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Task 22 — API Route Tester</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0a0e17; color: #e6e9f2; padding: 30px; }
+  h1 { margin-bottom: 4px; }
+  p.sub { color: #8b93a7; margin-top: 0; }
+  button { background: linear-gradient(90deg,#7c5cff,#22d3ee); border: none; padding: 10px 16px;
+           border-radius: 8px; color: #000; font-weight: 600; cursor: pointer; margin-bottom: 20px; }
+  button:hover { opacity: 0.9; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; }
+  .pass { color: #34d399; font-weight: 600; }
+  .fail { color: #fb7185; font-weight: 600; }
+  pre { white-space: pre-wrap; word-break: break-word; margin: 4px 0 0; color: #8b93a7; font-size: 12px; }
+</style>
+</head>
+<body>
+  <h1>Task 22 — API Route Tester</h1>
+  <p class="sub">Checks GET, POST, PUT, PATCH, DELETE against http://localhost:5000/api/employees</p>
+  <button onclick="runAllTests()">Run All Tests</button>
+  <table>
+    <thead>
+      <tr><th style="width:90px">Method</th><th style="width:70px">Result</th><th>Response</th></tr>
+    </thead>
+    <tbody id="results"></tbody>
+  </table>
+
+<script>
+const BASE = "http://localhost:5000/api/employees";
+const resultsEl = document.getElementById("results");
+
+function addRow(method, ok, body) {
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td><strong>${method}</strong></td>
+    <td class="${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</td>
+    <td><pre>${JSON.stringify(body, null, 0)}</pre></td>
+  `;
+  resultsEl.appendChild(row);
+}
+
+async function runAllTests() {
+  resultsEl.innerHTML = "";
+  let testId = null;
+
+  // GET all
+  try {
+    const res = await fetch(BASE);
+    const data = await res.json();
+    addRow("GET /employees", res.ok && Array.isArray(data), data);
+  } catch (e) { addRow("GET /employees", false, e.message); }
+
+  // POST
+  try {
+    const res = await fetch(BASE, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Tester Bot", role: "QA", department: "Engineering" })
+    });
+    const data = await res.json();
+    testId = data.id;
+    addRow("POST /employees", res.status === 201 && data.id, data);
+  } catch (e) { addRow("POST /employees", false, e.message); }
+
+  // GET one
+  try {
+    const res = await fetch(`${BASE}/${testId}`);
+    const data = await res.json();
+    addRow(`GET /employees/${testId}`, res.ok && data.id === testId, data);
+  } catch (e) { addRow("GET /employees/:id", false, e.message); }
+
+  // PUT
+  try {
+    const res = await fetch(`${BASE}/${testId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Tester Bot", role: "Senior QA", department: "Engineering", status: "active" })
+    });
+    const data = await res.json();
+    addRow(`PUT /employees/${testId}`, res.ok && data.role === "Senior QA", data);
+  } catch (e) { addRow("PUT /employees/:id", false, e.message); }
+
+  // PATCH
+  try {
+    const res = await fetch(`${BASE}/${testId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "inactive" })
+    });
+    const data = await res.json();
+    addRow(`PATCH /employees/${testId}`, res.ok && data.status === "inactive", data);
+  } catch (e) { addRow("PATCH /employees/:id", false, e.message); }
+
+  // DELETE
+  try {
+    const res = await fetch(`${BASE}/${testId}`, { method: "DELETE" });
+    const data = await res.json();
+    addRow(`DELETE /employees/${testId}`, res.ok, data);
+  } catch (e) { addRow("DELETE /employees/:id", false, e.message); }
+
+  // DELETE again -> should now 404
+  try {
+    const res = await fetch(`${BASE}/${testId}`, { method: "DELETE" });
+    const data = await res.json();
+    addRow(`DELETE again (expect 404)`, res.status === 404, data);
+  } catch (e) { addRow("DELETE again", false, e.message); }
+}
+</script>
+</body>
+</html>

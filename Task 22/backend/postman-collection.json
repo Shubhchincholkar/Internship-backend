@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "Task 22 - Admin Panel API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:5000/api/employees" }],
+  "item": [
+    {
+      "name": "GET all employees",
+      "request": { "method": "GET", "url": "{{baseUrl}}" }
+    },
+    {
+      "name": "GET employee by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/1" }
+    },
+    {
+      "name": "POST create employee",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Tester Bot\",\n  \"role\": \"QA\",\n  \"department\": \"Engineering\"\n}"
+        },
+        "url": "{{baseUrl}}"
+      }
+    },
+    {
+      "name": "PUT full update employee",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"role\": \"Senior Frontend Developer\",\n  \"department\": \"Engineering\",\n  \"status\": \"active\"\n}"
+        },
+        "url": "{{baseUrl}}/1"
+      }
+    },
+    {
+      "name": "PATCH partial update employee",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"inactive\"\n}"
+        },
+        "url": "{{baseUrl}}/1"
+      }
+    },
+    {
+      "name": "DELETE employee",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/1" }
+    }
+  ]
+}
